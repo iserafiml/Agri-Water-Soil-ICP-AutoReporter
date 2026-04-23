@@ -1,0 +1,81 @@
+{
+  "_comment": "土壤报告字段映射。Mehlich-3 元素经 ICP 校正后还需 ×10（extraction_factor=10）得到 mg/kg。",
+  "report_type": "soil",
+
+  "header_fields": {
+    "Sample_ID":   { "cell": "E2", "raw_field": "Sample ID" },
+    "Client_Name": { "cell": "E4", "raw_field": "Client Name" },
+    "Analysis_Date":{ "cell": "H2","raw_field": "Analysis Date" },
+    "Tester":      { "cell": "H4", "raw_field": "Tester" }
+  },
+
+  "mehlich3_mgkg": {
+    "_comment": "写入 E 列（覆盖模板中 =10*x 公式），值已是最终 mg/kg（ICP 校正后 ×10）。",
+    "P_mgkg":  { "cell": "E7",  "raw_field": null, "unit": "mg/kg" },
+    "K_mgkg":  { "cell": "E8",  "raw_field": null, "unit": "mg/kg" },
+    "Fe_mgkg": { "cell": "E9",  "raw_field": null, "unit": "mg/kg" },
+    "Mn_mgkg": { "cell": "E10", "raw_field": null, "unit": "mg/kg" },
+    "Zn_mgkg": { "cell": "E11", "raw_field": null, "unit": "mg/kg" },
+    "Cu_mgkg": { "cell": "E12", "raw_field": null, "unit": "mg/kg" },
+    "B_mgkg":  { "cell": "E13", "raw_field": null, "unit": "mg/kg" },
+    "Ca_mgkg": { "cell": "E14", "raw_field": null, "unit": "mg/kg" },
+    "Mg_mgkg": { "cell": "E15", "raw_field": null, "unit": "mg/kg" },
+    "Na_mgkg": { "cell": "E16", "raw_field": null, "unit": "mg/kg" },
+    "S_mgkg":  { "cell": "E17", "raw_field": null, "unit": "mg/kg" }
+  },
+
+  "trace_metals": {
+    "_comment": "痕量金属（B列），'nd' 会原样写入单元格。",
+    "Al_mgkg": { "cell": "B21", "raw_field": null },
+    "As_mgkg": { "cell": "B22", "raw_field": null },
+    "Ba_mgkg": { "cell": "B23", "raw_field": null },
+    "Cd_mgkg": { "cell": "B24", "raw_field": null },
+    "Cr_mgkg": { "cell": "B25", "raw_field": null },
+    "Co_mgkg": { "cell": "B26", "raw_field": null },
+    "Pb_mgkg": { "cell": "B27", "raw_field": null },
+    "Li_mgkg": { "cell": "B28", "raw_field": null },
+    "Hg_mgkg": { "cell": "B29", "raw_field": null },
+    "Se_mgkg": { "cell": "B30", "raw_field": null },
+    "Ag_mgkg": { "cell": "B31", "raw_field": null },
+    "Sr_mgkg": { "cell": "B32", "raw_field": null },
+    "Sn_mgkg": { "cell": "B33", "raw_field": null },
+    "V_mgkg":  { "cell": "B34", "raw_field": null }
+  },
+
+  "saturation_extract": {
+    "SE_pH":   { "cell": "E20", "raw_field": "SE pH" },
+    "SE_ECe":  { "cell": "E21", "raw_field": "SE ECe" },
+    "SE_Ca":   { "cell": "J23", "raw_field": "SE Ca" },
+    "SE_Mg":   { "cell": "J24", "raw_field": "SE Mg" },
+    "SE_Na":   { "cell": "J25", "raw_field": "SE Na" },
+    "SE_K":    { "cell": "J26", "raw_field": "SE K" },
+    "SE_Cl":   { "cell": "J28", "raw_field": "SE Cl" },
+    "SE_NO3":  { "cell": "J29", "raw_field": "SE NO3" },
+    "SE_SO4":  { "cell": "J30", "raw_field": "SE SO4" },
+    "SE_PO4":  { "cell": "J31", "raw_field": "SE PO4" },
+    "SE_B":    { "cell": "J32", "raw_field": "SE B" }
+  },
+
+  "icp_elements": {
+    "_comment": "键 = ICP CSV Element Label。extraction_factor=10：Mehlich-3 1:10 提取，ICP 读数 ×10 = mg/kg 土壤。",
+    "P":  { "target_key": "P_mgkg",  "extraction_factor": 10 },
+    "K":  { "target_key": "K_mgkg",  "extraction_factor": 10 },
+    "Fe": { "target_key": "Fe_mgkg", "extraction_factor": 10 },
+    "Mn": { "target_key": "Mn_mgkg", "extraction_factor": 10 },
+    "Zn": { "target_key": "Zn_mgkg", "extraction_factor": 10 },
+    "Cu": { "target_key": "Cu_mgkg", "extraction_factor": 10 },
+    "B":  { "target_key": "B_mgkg",  "extraction_factor": 10 },
+    "Ca": { "target_key": "Ca_mgkg", "extraction_factor": 10 },
+    "Mg": { "target_key": "Mg_mgkg", "extraction_factor": 10 },
+    "Na": { "target_key": "Na_mgkg", "extraction_factor": 10 },
+    "S":  { "target_key": "S_mgkg",  "extraction_factor": 10 },
+    "Al": { "target_key": "Al_mgkg", "extraction_factor": 10 },
+    "Ba": { "target_key": "Ba_mgkg", "extraction_factor": 10 },
+    "Cd": { "target_key": "Cd_mgkg", "extraction_factor": 10 },
+    "Co": { "target_key": "Co_mgkg", "extraction_factor": 10 },
+    "Cr": { "target_key": "Cr_mgkg", "extraction_factor": 10 },
+    "Li": { "target_key": "Li_mgkg", "extraction_factor": 10 },
+    "Pb": { "target_key": "Pb_mgkg", "extraction_factor": 10 },
+    "V":  { "target_key": "V_mgkg",  "extraction_factor": 10 }
+  }
+}

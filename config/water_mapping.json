@@ -1,0 +1,62 @@
+{
+  "_comment": "水质报告字段映射。icp_elements 键为元素符号（与 ICP-OES CSV 的 Element Label 列一致）。",
+  "report_type": "water",
+
+  "header_fields": {
+    "Sample_ID":     { "cell": "A4", "raw_field": "Sample ID",       "prefix": "Sample ID: " },
+    "Description":   { "cell": "A5", "raw_field": "Description",     "prefix": "Description:" },
+    "Grower":        { "cell": "A6", "raw_field": "Grower",          "prefix": "Grower: " },
+    "Lab_Name":      { "cell": "A7", "raw_field": "Lab Name",        "prefix": "Lab Name: " },
+    "Tester":        { "cell": "E4", "raw_field": "Tester",          "prefix": "Tester: " },
+    "Date_Sampled":  { "cell": "E5", "raw_field": "Date Sampled",    "prefix": "Date Sampled: " },
+    "Date_Received": { "cell": "E6", "raw_field": "Sample Received", "prefix": "Sample Received:" },
+    "Date_Analyzed": { "cell": "E7", "raw_field": "Date Analyzed",   "prefix": "Date Analyzed: " }
+  },
+
+  "water_quality_manual": {
+    "PH":            { "cell": "B10", "raw_field": "PH",  "unit": null },
+    "EC":            { "cell": "B11", "raw_field": "EC",  "unit": "dS/m" },
+    "pHc":           { "cell": "B15", "raw_field": null,  "_note": "Calculated from lookup_tables.calc_phc()" }
+  },
+
+  "cations_ppm": {
+    "Ca_ppm":        { "cell": "D20", "raw_field": null, "unit": "ppm" },
+    "Mg_ppm":        { "cell": "D21", "raw_field": null, "unit": "ppm" },
+    "K_ppm":         { "cell": "D22", "raw_field": null, "unit": "ppm" },
+    "Na_ppm":        { "cell": "D23", "raw_field": null, "unit": "ppm" }
+  },
+
+  "anions_ppm": {
+    "HCO3_CO3_ppm":  { "cell": "D27", "raw_field": "HCO3 ppm", "unit": "ppm" },
+    "PO4_ppm":       { "cell": "D28", "raw_field": null,        "unit": "ppm" },
+    "SO4_ppm":       { "cell": "D29", "raw_field": null,        "unit": "ppm" },
+    "NO3_ppm":       { "cell": "D30", "raw_field": "NO3 ppm",   "unit": "ppm" },
+    "Cl_ppm":        { "cell": "D31", "raw_field": "Cl ppm",    "unit": "ppm" }
+  },
+
+  "other_ppm": {
+    "Boron_ppm":     { "cell": "D34", "raw_field": null, "unit": "ppm" },
+    "Iron_ppm":      { "cell": "D35", "raw_field": null, "unit": "ppm" },
+    "Manganese_ppm": { "cell": "D36", "raw_field": null, "unit": "ppm" },
+    "Silicate_ppm":  { "cell": "D37", "raw_field": null, "unit": "ppm" }
+  },
+
+  "lsi_fields": {
+    "LSI":        { "cell": "I9" },
+    "LSI_status": { "cell": "L9" }
+  },
+
+  "icp_elements": {
+    "_comment": "键 = ICP CSV 中的 Element Label。target_key 对应上方 ppm 字段。extraction_factor=1（水质，无需再乘）。",
+    "Ca":  { "target_key": "Ca_ppm",        "extraction_factor": 1 },
+    "Mg":  { "target_key": "Mg_ppm",        "extraction_factor": 1 },
+    "K":   { "target_key": "K_ppm",         "extraction_factor": 1 },
+    "Na":  { "target_key": "Na_ppm",        "extraction_factor": 1 },
+    "Fe":  { "target_key": "Iron_ppm",      "extraction_factor": 1 },
+    "Mn":  { "target_key": "Manganese_ppm", "extraction_factor": 1 },
+    "B":   { "target_key": "Boron_ppm",     "extraction_factor": 1 },
+    "Si":  { "target_key": "Silicate_ppm",  "extraction_factor": 1 },
+    "S":   { "target_key": "SO4_ppm",       "extraction_factor": 1 },
+    "P":   { "target_key": "PO4_ppm",       "extraction_factor": 1 }
+  }
+}

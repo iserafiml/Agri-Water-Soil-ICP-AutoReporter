@@ -1,0 +1,19 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# macOS
+.DS_Store
+~$*
+
+# Output files (generated, not source)
+output/
+
+# App config (contains local paths like logo_path)
+config/app_config.json
+
+# Claude internal
+.claude/
