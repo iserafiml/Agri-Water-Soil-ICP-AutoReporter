@@ -256,7 +256,13 @@ class App(ctk.CTk):
 
         ctk.CTkButton(logo_frame, text="Upload Logo", width=110,
                       command=self._browse_logo).grid(
-            row=0, column=2, padx=(8, 12), pady=8)
+            row=0, column=2, padx=(8, 4), pady=8)
+
+        self._reset_logo_btn = ctk.CTkButton(
+            logo_frame, text="Reset", width=70,
+            fg_color="#E05555", hover_color="#C03333",
+            command=self._reset_logo, state="disabled")
+        self._reset_logo_btn.grid(row=0, column=3, padx=(0, 12), pady=8)
 
         # ── ⑥ Data preview ──────────────────────────────────────────────────
         self._add_section_label(body, "⑥ Data Preview  原始数据预览")
@@ -402,6 +408,11 @@ class App(ctk.CTk):
         self._save_config()
         self._update_logo_ui()
 
+    def _reset_logo(self):
+        self._logo_path = None
+        self._save_config()
+        self._update_logo_ui()
+
     def _load_config(self):
         if _APP_CONFIG.exists():
             try:
@@ -435,6 +446,7 @@ class App(ctk.CTk):
                 self._logo_preview._ctk_image = ctk_img   # prevent GC
                 self._logo_status.configure(
                     text=self._logo_path.name, text_color="black")
+                self._reset_logo_btn.configure(state="normal")
                 return
             except Exception:
                 pass
@@ -443,6 +455,7 @@ class App(ctk.CTk):
         self._logo_status.configure(
             text="No Logo detected — report will use default header",
             text_color="gray")
+        self._reset_logo_btn.configure(state="disabled")
 
     # -----------------------------------------------------------------------
     # Preview

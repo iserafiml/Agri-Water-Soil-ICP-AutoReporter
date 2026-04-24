@@ -14,7 +14,9 @@ Usage:
     output_path = fill(data, mapping, template_path, output_path, logo_path=None)
 """
 
+import io
 import shutil
+import zipfile
 from datetime import date, datetime
 from pathlib import Path
 
@@ -38,7 +40,8 @@ def fill(data: dict, mapping: dict,
     except Exception as exc:
         print(f"[report_filler] xlwings error ({exc}); using openpyxl fallback")
     return _fill_openpyxl(data, mapping,
-                          Path(template_path), Path(output_path))
+                          Path(template_path), Path(output_path),
+                          Path(logo_path) if logo_path else None)
 
 
 # ---------------------------------------------------------------------------
@@ -76,14 +79,14 @@ def _fill_xlwings(data: dict, mapping: dict,
             except Exception as exc:
                 skipped.append(f"{key}({cell_addr}): {exc}")
 
-        # Replace template's first picture with the user logo (if provided)
-        if logo_path and logo_path.exists():
-            _replace_logo_xlwings(ws, logo_path)
-
         wb.save(str(output_path.resolve()))
         wb.close()
     finally:
         app.quit()
+
+    # Replace cell-image logo (Rich Value stored in xl/media/image1.png) — safe zip media swap
+    if logo_path and logo_path.exists():
+        _replace_logo_media(output_path, logo_path)
 
     if skipped:
         print(f"[report_filler] Skipped (no data): {skipped}")
@@ -91,21 +94,47 @@ def _fill_xlwings(data: dict, mapping: dict,
     return output_path
 
 
-def _replace_logo_xlwings(ws, logo_path: Path) -> None:
-    """Swap the first picture in the sheet for the user's logo at the same position."""
+def _replace_logo_media(output_path: Path, logo_path: Path) -> None:
+    """
+    Replace xl/media/image1.png in the saved xlsx with the user's logo.
+
+    The water template stores its logo as an Excel 365 'cell image' (Rich Value)
+    whose actual bytes live at xl/media/image1.png.  ws.pictures is blind to this
+    type of image, so the only reliable approach is a direct media-file swap after
+    xlwings has already saved the workbook.  Only the PNG bytes change; all XML
+    relationships and cell references stay intact.
+    """
+    print(f"[report_filler] DEBUG: logo path = {logo_path}")
     try:
-        pics = ws.pictures
-        if len(pics) > 0:
-            p = pics[0]
-            left, top, w, h = p.left, p.top, p.width, p.height
-            p.delete()
-            ws.pictures.add(str(logo_path.resolve()),
-                            name="Logo",
-                            left=left, top=top, width=w, height=h)
-        else:
-            ws.pictures.add(str(logo_path.resolve()), name="Logo", left=0, top=0)
+        from PIL import Image as PILImage
+
+        # Convert logo to PNG bytes (Rich Value slot always holds a PNG)
+        with PILImage.open(str(logo_path)) as img:
+            if img.mode not in ("RGB", "RGBA"):
+                img = img.convert("RGBA")
+            buf = io.BytesIO()
+            img.save(buf, format="PNG")
+            logo_png = buf.getvalue()
+
+        # Verify the target slot exists in the saved file
+        with zipfile.ZipFile(output_path, "r") as zf:
+            if "xl/media/image1.png" not in zf.namelist():
+                print("[report_filler] image1.png slot not found — skipping logo swap")
+                return
+
+        # Swap image1.png, copy all other entries unchanged
+        tmp = output_path.with_suffix(".logo_tmp.xlsx")
+        with zipfile.ZipFile(output_path, "r") as src:
+            with zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED) as dst:
+                for name in src.namelist():
+                    dst.writestr(name,
+                                 logo_png if name == "xl/media/image1.png"
+                                 else src.read(name))
+        tmp.replace(output_path)
+        print("[report_filler] Logo media swapped successfully")
+
     except Exception as exc:
-        print(f"[report_filler] Logo insertion skipped: {exc}")
+        print(f"[report_filler] Logo media swap failed: {exc}")
 
 
 # ---------------------------------------------------------------------------
@@ -113,7 +142,8 @@ def _replace_logo_xlwings(ws, logo_path: Path) -> None:
 # ---------------------------------------------------------------------------
 
 def _fill_openpyxl(data: dict, mapping: dict,
-                   template_path: Path, output_path: Path) -> Path:
+                   template_path: Path, output_path: Path,
+                   logo_path: Path | None = None) -> Path:
     if not template_path.exists():
         raise FileNotFoundError(f"Template not found: {template_path}")
     output_path.parent.mkdir(parents=True, exist_ok=True)
@@ -141,6 +171,9 @@ def _fill_openpyxl(data: dict, mapping: dict,
 
     wb.save(output_path)
     wb.close()
+
+    if logo_path and logo_path.exists():
+        _replace_logo_media(output_path, logo_path)
 
     if skipped:
         print(f"[report_filler] Skipped (no data): {skipped}")
