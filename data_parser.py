@@ -5,6 +5,8 @@ Routing:
   .csv  + ICP-OES header  →  icp_csv_parser  (returns element-keyed dict)
   .xlsx / .xls            →  generic Excel parser (column or row layout)
   .csv  (generic)         →  generic CSV parser (column or row layout)
+
+For soil reports with two ICP runs, use parse_soil() instead of parse().
 """
 
 from __future__ import annotations
@@ -12,6 +14,57 @@ from __future__ import annotations
 from pathlib import Path
 
 import pandas as pd
+
+
+def parse_soil(
+    m3_path: str | Path,
+    se_path: str | Path | None = None,
+    blank_path: str | Path | None = None,
+) -> dict:
+    """
+    Parse both M3 (Mehlich-3) and SE (Saturated Paste Extract) ICP files
+    for a soil report, with optional method blank subtraction.
+
+    Parameters
+    ----------
+    m3_path    : Mehlich-3 ICP CSV — elements become P, K, Ca, … mg/kg keys
+    se_path    : Saturated Paste ICP CSV — elements become SE_Ca, SE_Mg, … ppm keys
+    blank_path : Method blank CSV — concentrations subtracted from both ICP files
+
+    Returns
+    -------
+    Merged flat dict ready for calculator.process().
+    M3 elements use their plain symbol (e.g. "Ca").
+    SE elements are prefixed "SE_" (e.g. "SE_Ca").
+    Both _icp_log and _se_icp_log are included.
+    """
+    import icp_csv_parser
+
+    blank_values: dict[str, float] = {}
+    if blank_path is not None:
+        blank_path = Path(blank_path)
+        if blank_path.exists():
+            blank_values = icp_csv_parser.parse_blank(blank_path)
+
+    m3_path = Path(m3_path)
+    if not m3_path.exists():
+        raise FileNotFoundError(f"M3 ICP file not found: {m3_path}")
+    m3_raw = icp_csv_parser.parse(m3_path, blank_values=blank_values)
+
+    result = dict(m3_raw)
+
+    if se_path is not None:
+        se_path = Path(se_path)
+        if se_path.exists():
+            se_raw = icp_csv_parser.parse(se_path, blank_values=blank_values)
+            se_log        = se_raw.pop("_icp_log", {})
+            se_log_struct = se_raw.pop("_icp_log_structured", {})
+            for k, v in se_raw.items():
+                result[f"SE_{k}"] = v
+            result["_se_icp_log"]            = se_log
+            result["_se_icp_log_structured"] = se_log_struct
+
+    return result
 
 
 def parse(file_path: str | Path, layout: str = "auto") -> dict:

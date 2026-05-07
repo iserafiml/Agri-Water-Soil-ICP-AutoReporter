@@ -29,19 +29,23 @@ import openpyxl
 
 def fill(data: dict, mapping: dict,
          template_path: str | Path, output_path: str | Path,
-         logo_path: str | Path | None = None) -> Path:
+         logo_path: str | Path | None = None,
+         bacteria_photo_path: str | Path | None = None) -> Path:
     """Write data values into cells, preserving template formulas and drawings."""
+    bact = Path(bacteria_photo_path) if bacteria_photo_path else None
     try:
         return _fill_xlwings(data, mapping,
                              Path(template_path), Path(output_path),
-                             Path(logo_path) if logo_path else None)
+                             Path(logo_path) if logo_path else None,
+                             bact)
     except ImportError:
         print("[report_filler] xlwings not found; using openpyxl fallback")
     except Exception as exc:
         print(f"[report_filler] xlwings error ({exc}); using openpyxl fallback")
     return _fill_openpyxl(data, mapping,
                           Path(template_path), Path(output_path),
-                          Path(logo_path) if logo_path else None)
+                          Path(logo_path) if logo_path else None,
+                          bact)
 
 
 # ---------------------------------------------------------------------------
@@ -50,7 +54,8 @@ def fill(data: dict, mapping: dict,
 
 def _fill_xlwings(data: dict, mapping: dict,
                   template_path: Path, output_path: Path,
-                  logo_path: Path | None) -> Path:
+                  logo_path: Path | None,
+                  bacteria_photo_path: Path | None = None) -> Path:
     import xlwings as xw                        # raises ImportError if absent
 
     if not template_path.exists():
@@ -78,6 +83,9 @@ def _fill_xlwings(data: dict, mapping: dict,
                 written.append((key, cell_addr, coerced))
             except Exception as exc:
                 skipped.append(f"{key}({cell_addr}): {exc}")
+
+        if bacteria_photo_path and bacteria_photo_path.exists():
+            _insert_bacteria_photo_xlwings(ws, bacteria_photo_path)
 
         wb.save(str(output_path.resolve()))
         wb.close()
@@ -137,13 +145,64 @@ def _replace_logo_media(output_path: Path, logo_path: Path) -> None:
         print(f"[report_filler] Logo media swap failed: {exc}")
 
 
+def _insert_bacteria_photo_xlwings(ws, photo_path: Path) -> None:
+    """
+    Embed bacteria photo as a floating picture anchored to cell B38.
+    Sizes the picture to fill the merged cell area exactly.
+    """
+    try:
+        rng   = ws.range("B38")
+        merge = rng.merge_area          # full merged range (e.g. B38:H45)
+        left   = merge.left
+        top    = merge.top
+        width  = merge.width
+        height = merge.height
+        ws.pictures.add(
+            str(photo_path),
+            name="BacteriaPhoto",
+            update=True,
+            left=left,
+            top=top,
+            width=width,
+            height=height,
+        )
+        print("[report_filler] Bacteria photo embedded at B38 (xlwings)")
+    except Exception as exc:
+        print(f"[report_filler] Bacteria photo (xlwings) failed: {exc}")
+
+
+def _insert_bacteria_photo_openpyxl(ws, photo_path: Path) -> None:
+    """
+    Embed bacteria photo anchored to B38 via openpyxl.
+    Resizes the image proportionally to fit within 360×270 pt.
+    """
+    try:
+        from openpyxl.drawing.image import Image as OXLImage
+        from PIL import Image as PILImage
+
+        MAX_W, MAX_H = 360, 270
+        with PILImage.open(str(photo_path)) as pil_img:
+            pil_img.thumbnail((MAX_W, MAX_H))
+            buf = io.BytesIO()
+            pil_img.save(buf, format="PNG")
+            buf.seek(0)
+
+        xl_img = OXLImage(buf)
+        xl_img.anchor = "B38"
+        ws.add_image(xl_img)
+        print("[report_filler] Bacteria photo embedded at B38 (openpyxl)")
+    except Exception as exc:
+        print(f"[report_filler] Bacteria photo (openpyxl) failed: {exc}")
+
+
 # ---------------------------------------------------------------------------
 # Path 2: openpyxl fallback  (no zip manipulation — safe but limited)
 # ---------------------------------------------------------------------------
 
 def _fill_openpyxl(data: dict, mapping: dict,
                    template_path: Path, output_path: Path,
-                   logo_path: Path | None = None) -> Path:
+                   logo_path: Path | None = None,
+                   bacteria_photo_path: Path | None = None) -> Path:
     if not template_path.exists():
         raise FileNotFoundError(f"Template not found: {template_path}")
     output_path.parent.mkdir(parents=True, exist_ok=True)
@@ -168,6 +227,9 @@ def _fill_openpyxl(data: dict, mapping: dict,
             written.append((key, cell_addr, coerced))
         except Exception as exc:
             skipped.append(f"{key}({cell_addr}): {exc}")
+
+    if bacteria_photo_path and bacteria_photo_path.exists():
+        _insert_bacteria_photo_openpyxl(ws, bacteria_photo_path)
 
     wb.save(output_path)
     wb.close()

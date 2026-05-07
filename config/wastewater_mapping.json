@@ -1,0 +1,143 @@
+{
+  "_comment": "污水报告字段映射。ICP 直接读数 = mg/L，extraction_factor=1。meq/L 由 Excel 公式或 Python 计算。",
+  "report_type": "wastewater",
+
+  "header_fields": {
+    "Sample_ID":       { "cell": "B3", "raw_field": "Sample ID" },
+    "Tester":          { "cell": "D3", "raw_field": "Tester" },
+    "Lab_Name":        { "cell": "F3", "raw_field": "Lab Name" },
+    "Client_Name":     { "cell": "B4", "raw_field": "Client Name" },
+    "Analysis_Date":   { "cell": "D4", "raw_field": "Analysis Date" },
+    "Source_Location": { "cell": "D4", "raw_field": "Source Location" },
+    "Date_Sampled":    { "cell": "B5", "raw_field": "Date Sampled" },
+    "Date_Received":   { "cell": "D5", "raw_field": "Date Received" }
+  },
+
+  "physical_chemical": {
+    "_comment": "物理化学参数，左列 B（行9-16），右列 H（行9-14）。",
+    "PH":            { "cell": "B9",  "raw_field": "PH" },
+    "EC":            { "cell": "B10", "raw_field": "EC" },
+    "Temperature_F": { "cell": "B11", "raw_field": "Temperature_F" },
+    "Turbidity_NTU": { "cell": "B12", "raw_field": "Turbidity_NTU" },
+    "TDS_ppm":       { "cell": "B13", "raw_field": "TDS_ppm" },
+    "TSS_ppm":       { "cell": "B14", "raw_field": "TSS_ppm" },
+    "DO_ppm":        { "cell": "B15", "raw_field": "DO_ppm" },
+    "ORP_mV":        { "cell": "B16", "raw_field": "ORP_mV" },
+    "Residual_Cl2":  { "cell": "H9",  "raw_field": "Residual_Cl2" },
+    "Color_PtCo":    { "cell": "H10", "raw_field": "Color_PtCo" },
+    "BOD5_ppm":      { "cell": "H11", "raw_field": "BOD5_ppm" },
+    "COD_ppm":       { "cell": "H12", "raw_field": "COD_ppm" },
+    "TOC_ppm":       { "cell": "H13", "raw_field": "TOC_ppm" },
+    "Oil_Grease_ppm":{ "cell": "H14", "raw_field": "Oil_Grease_ppm" }
+  },
+
+  "cations_ppm": {
+    "_comment": "阳离子 ppm 值写入 B 列（21-25），Excel 公式自动计算 C 列 meq/L。",
+    "Ca_ppm":   { "cell": "B21", "raw_field": null },
+    "Mg_ppm":   { "cell": "B22", "raw_field": null },
+    "K_ppm":    { "cell": "B23", "raw_field": null },
+    "Na_ppm":   { "cell": "B24", "raw_field": null },
+    "NH4N_ppm": { "cell": "B25", "raw_field": "NH4N_ppm" }
+  },
+
+  "anions_ppm": {
+    "_comment": "阴离子 ppm 值写入 H 列（21-28），Excel 公式自动计算 I 列 meq/L。",
+    "HCO3_CO3_ppm": { "cell": "H21", "raw_field": null },
+    "CO3_ppm":      { "cell": "H22", "raw_field": "CO3_ppm" },
+    "SO4_ppm":      { "cell": "H23", "raw_field": null },
+    "Cl_ppm":       { "cell": "H24", "raw_field": null },
+    "NO3_ppm":      { "cell": "H25", "raw_field": null },
+    "NO2N_ppm":     { "cell": "H26", "raw_field": "NO2N_ppm" },
+    "PO4_ppm":      { "cell": "H27", "raw_field": null },
+    "Fluoride_ppm": { "cell": "H28", "raw_field": "Fluoride_ppm" }
+  },
+
+  "other_elements_ppm": {
+    "Iron_ppm":      { "cell": "B31", "raw_field": null },
+    "Manganese_ppm": { "cell": "B32", "raw_field": null },
+    "Boron_ppm":     { "cell": "H31", "raw_field": null },
+    "Silicate_ppm":  { "cell": "H32", "raw_field": null }
+  },
+
+  "calculated_indices": {
+    "_comment": "Python 计算后填入；SAR/RSC/Hardness 也在 Excel 中有公式备份（双重保障）。",
+    "pHc":          { "cell": "H36", "raw_field": null },
+    "LSI":          { "cell": "H37", "raw_field": null },
+    "LSI_status":   { "cell": "H38", "raw_field": null },
+    "Adjusted_SAR": { "cell": "H39", "raw_field": null },
+    "WW_SAR":       { "cell": "B36", "raw_field": null },
+    "WW_RSC":       { "cell": "B37", "raw_field": null },
+    "Total_Hardness":{ "cell": "B38", "raw_field": null }
+  },
+
+  "nutrients": {
+    "TN_ppm":    { "cell": "B43", "raw_field": "TN_ppm" },
+    "NH3N_ppm":  { "cell": "B44", "raw_field": "NH3N_ppm" },
+    "NO3N_repr": { "cell": "B45", "raw_field": null },
+    "NO2N_repr": { "cell": "B46", "raw_field": null },
+    "TP_ppm":    { "cell": "B47", "raw_field": "TP_ppm" },
+    "BOD5_repr": { "cell": "B48", "raw_field": null },
+    "COD_repr":  { "cell": "B49", "raw_field": null },
+    "TOC_repr":  { "cell": "B50", "raw_field": null }
+  },
+
+  "biological": {
+    "Total_Coliform": { "cell": "H43", "raw_field": "Total_Coliform" },
+    "Ecoli":          { "cell": "H44", "raw_field": "Ecoli" },
+    "Fecal_Coliform": { "cell": "H45", "raw_field": "Fecal_Coliform" },
+    "Oil_Grease_repr":{ "cell": "H46", "raw_field": null }
+  },
+
+  "trace_metals": {
+    "_comment": "痕量金属（直接 mg/L），左列 B（行54-61），右列 H（行54-62）。",
+    "Al_ppm": { "cell": "B54", "raw_field": null },
+    "As_ppm": { "cell": "B55", "raw_field": null },
+    "Ba_ppm": { "cell": "B56", "raw_field": null },
+    "Be_ppm": { "cell": "B57", "raw_field": null },
+    "Cd_ppm": { "cell": "B58", "raw_field": null },
+    "Cr_ppm": { "cell": "B59", "raw_field": null },
+    "Co_ppm": { "cell": "B60", "raw_field": null },
+    "Cu_ppm": { "cell": "B61", "raw_field": null },
+    "Pb_ppm": { "cell": "H54", "raw_field": null },
+    "Hg_ppm": { "cell": "H55", "raw_field": null },
+    "Mo_ppm": { "cell": "H56", "raw_field": null },
+    "Ni_ppm": { "cell": "H57", "raw_field": null },
+    "Se_ppm": { "cell": "H58", "raw_field": null },
+    "Ag_ppm": { "cell": "H59", "raw_field": null },
+    "Zn_ppm": { "cell": "H60", "raw_field": null },
+    "Li_ppm": { "cell": "H61", "raw_field": null },
+    "V_ppm":  { "cell": "H62", "raw_field": null }
+  },
+
+  "icp_elements": {
+    "_comment": "ICP 元素映射，extraction_factor=1（污水直接上机，无土壤提取步骤）。",
+    "Ca":  { "target_key": "Ca_ppm",        "extraction_factor": 1 },
+    "Mg":  { "target_key": "Mg_ppm",        "extraction_factor": 1 },
+    "K":   { "target_key": "K_ppm",         "extraction_factor": 1 },
+    "Na":  { "target_key": "Na_ppm",        "extraction_factor": 1 },
+    "Fe":  { "target_key": "Iron_ppm",      "extraction_factor": 1 },
+    "Mn":  { "target_key": "Manganese_ppm", "extraction_factor": 1 },
+    "B":   { "target_key": "Boron_ppm",     "extraction_factor": 1 },
+    "Si":  { "target_key": "Silicate_ppm",  "extraction_factor": 1 },
+    "S":   { "target_key": "SO4_ppm",       "extraction_factor": 1 },
+    "P":   { "target_key": "PO4_ppm",       "extraction_factor": 1 },
+    "F":   { "target_key": "Fluoride_ppm",  "extraction_factor": 1 },
+    "Al":  { "target_key": "Al_ppm",        "extraction_factor": 1 },
+    "As":  { "target_key": "As_ppm",        "extraction_factor": 1 },
+    "Ba":  { "target_key": "Ba_ppm",        "extraction_factor": 1 },
+    "Be":  { "target_key": "Be_ppm",        "extraction_factor": 1 },
+    "Cd":  { "target_key": "Cd_ppm",        "extraction_factor": 1 },
+    "Cr":  { "target_key": "Cr_ppm",        "extraction_factor": 1 },
+    "Co":  { "target_key": "Co_ppm",        "extraction_factor": 1 },
+    "Cu":  { "target_key": "Cu_ppm",        "extraction_factor": 1 },
+    "Pb":  { "target_key": "Pb_ppm",        "extraction_factor": 1 },
+    "Hg":  { "target_key": "Hg_ppm",        "extraction_factor": 1 },
+    "Mo":  { "target_key": "Mo_ppm",        "extraction_factor": 1 },
+    "Ni":  { "target_key": "Ni_ppm",        "extraction_factor": 1 },
+    "Se":  { "target_key": "Se_ppm",        "extraction_factor": 1 },
+    "Ag":  { "target_key": "Ag_ppm",        "extraction_factor": 1 },
+    "Zn":  { "target_key": "Zn_ppm",        "extraction_factor": 1 },
+    "Li":  { "target_key": "Li_ppm",        "extraction_factor": 1 },
+    "V":   { "target_key": "V_ppm",         "extraction_factor": 1 }
+  }
+}

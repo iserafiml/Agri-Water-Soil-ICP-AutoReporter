@@ -46,6 +46,10 @@
     "LSI_status": { "cell": "L9" }
   },
 
+  "bacteria_section": {
+    "Bacteria_Count_CFU": { "cell": "A40", "raw_field": null, "unit": "CFU/ml" }
+  },
+
   "icp_elements": {
     "_comment": "键 = ICP CSV 中的 Element Label。target_key 对应上方 ppm 字段。extraction_factor=1（水质，无需再乘）。",
     "Ca":  { "target_key": "Ca_ppm",        "extraction_factor": 1 },

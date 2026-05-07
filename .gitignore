@@ -15,5 +15,18 @@ output/
 # App config (contains local paths like logo_path)
 config/app_config.json
 
+# API keys — never commit
+config/api_config.json
+
+# User-specific logo uploads
+config/logo.*
+
+# Lab data files (test/sample data, not source)
+*.csv
+
+# npm artifacts (not used by this Python project)
+package-lock.json
+node_modules/
+
 # Claude internal
 .claude/

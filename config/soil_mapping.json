@@ -1,5 +1,5 @@
 {
-  "_comment": "土壤报告字段映射。Mehlich-3 元素经 ICP 校正后还需 ×10（extraction_factor=10）得到 mg/kg。",
+  "_comment": "土壤报告字段映射。M3 元素经 ICP 校正后还需 ×10（extraction_factor=10）得到 mg/kg。SE 元素 extraction_factor=1（直接 mg/L）。",
   "report_type": "soil",
 
   "header_fields": {
@@ -43,21 +43,45 @@
   },
 
   "saturation_extract": {
-    "SE_pH":   { "cell": "E20", "raw_field": "SE pH" },
-    "SE_ECe":  { "cell": "E21", "raw_field": "SE ECe" },
-    "SE_Ca":   { "cell": "J23", "raw_field": "SE Ca" },
-    "SE_Mg":   { "cell": "J24", "raw_field": "SE Mg" },
-    "SE_Na":   { "cell": "J25", "raw_field": "SE Na" },
-    "SE_K":    { "cell": "J26", "raw_field": "SE K" },
-    "SE_Cl":   { "cell": "J28", "raw_field": "SE Cl" },
-    "SE_NO3":  { "cell": "J29", "raw_field": "SE NO3" },
-    "SE_SO4":  { "cell": "J30", "raw_field": "SE SO4" },
-    "SE_PO4":  { "cell": "J31", "raw_field": "SE PO4" },
-    "SE_B":    { "cell": "J32", "raw_field": "SE B" }
+    "_comment": "SE 手动输入字段（pH、ECe）+ SE ICP 换算后的 mg/L 值（J列）。",
+    "SE_pH":       { "cell": "E20", "raw_field": "SE_pH" },
+    "SE_ECe":      { "cell": "E21", "raw_field": "SE_ECe" },
+    "SE_SAR":      { "cell": "E22", "raw_field": null },
+    "SE_Ca_ppm":   { "cell": "J23", "raw_field": "SE Ca" },
+    "SE_Mg_ppm":   { "cell": "J24", "raw_field": "SE Mg" },
+    "SE_Na_ppm":   { "cell": "J25", "raw_field": "SE Na" },
+    "SE_K_ppm":    { "cell": "J26", "raw_field": "SE K" },
+    "SE_Cl_ppm":   { "cell": "J28", "raw_field": "SE_Cl" },
+    "SE_NO3N_ppm": { "cell": "J29", "raw_field": "SE_NO3N" },
+    "SE_S_ppm":    { "cell": "J30", "raw_field": "SE S" },
+    "SE_P_ppm":    { "cell": "J31", "raw_field": "SE P" },
+    "SE_B_ppm":    { "cell": "J32", "raw_field": "SE B" }
+  },
+
+  "saturation_extract_meql": {
+    "_comment": "SE 离子换算后的 meq/L 值（K列）。单元格地址需对照 soil_template.xlsx 验证。",
+    "SE_Ca_meqL":         { "cell": "K23" },
+    "SE_Mg_meqL":         { "cell": "K24" },
+    "SE_Na_meqL":         { "cell": "K25" },
+    "SE_K_meqL":          { "cell": "K26" },
+    "SE_cation_sum_meqL": { "cell": "K27" },
+    "SE_Cl_meqL":         { "cell": "K28" },
+    "SE_NO3N_meqL":       { "cell": "K29" },
+    "SE_SO4S_meqL":       { "cell": "K30" },
+    "SE_anion_sum_meqL":  { "cell": "K34" },
+    "Gypsum_req":         { "cell": "M35" }
+  },
+
+  "physical_properties": {
+    "_comment": "物理性质与有机质。单元格地址需对照模板验证。",
+    "Lime":     { "cell": "C40", "raw_field": "Lime" },
+    "HSP":      { "cell": "C44", "raw_field": "HSP" },
+    "Moisture": { "cell": "C43", "raw_field": "Moisture" },
+    "Total_N":  { "cell": "C41", "raw_field": "Total_N_ppm" }
   },
 
   "icp_elements": {
-    "_comment": "键 = ICP CSV Element Label。extraction_factor=10：Mehlich-3 1:10 提取，ICP 读数 ×10 = mg/kg 土壤。",
+    "_comment": "M3 ICP 元素。extraction_factor=10：Mehlich-3 1:10 提取，ICP 读数 ×10 = mg/kg 土壤。高浓度元素如 Ca 使用 *100 稀释标签时，ICP 解析器自动检测倍数并换算回溶液浓度，再乘以 extraction_factor 得到 mg/kg（总倍数 = 检测到的稀释倍数 × 10）。",
     "P":  { "target_key": "P_mgkg",  "extraction_factor": 10 },
     "K":  { "target_key": "K_mgkg",  "extraction_factor": 10 },
     "Fe": { "target_key": "Fe_mgkg", "extraction_factor": 10 },
@@ -77,5 +101,16 @@
     "Li": { "target_key": "Li_mgkg", "extraction_factor": 10 },
     "Pb": { "target_key": "Pb_mgkg", "extraction_factor": 10 },
     "V":  { "target_key": "V_mgkg",  "extraction_factor": 10 }
+  },
+
+  "icp_se_elements": {
+    "_comment": "SE ICP 元素（饱和浸提液）。extraction_factor=1：ICP 直接读数 = mg/L，无需提取倍数换算。ICP 解析器同样自动检测稀释标签倍数（*N）。",
+    "SE_Ca": { "target_key": "SE_Ca_ppm", "extraction_factor": 1 },
+    "SE_Mg": { "target_key": "SE_Mg_ppm", "extraction_factor": 1 },
+    "SE_Na": { "target_key": "SE_Na_ppm", "extraction_factor": 1 },
+    "SE_K":  { "target_key": "SE_K_ppm",  "extraction_factor": 1 },
+    "SE_S":  { "target_key": "SE_S_ppm",  "extraction_factor": 1 },
+    "SE_P":  { "target_key": "SE_P_ppm",  "extraction_factor": 1 },
+    "SE_B":  { "target_key": "SE_B_ppm",  "extraction_factor": 1 }
   }
 }
