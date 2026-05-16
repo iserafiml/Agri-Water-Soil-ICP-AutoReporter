@@ -62,12 +62,19 @@ def _fill_xlwings(data: dict, mapping: dict,
         raise FileNotFoundError(f"Template not found: {template_path}")
     output_path.parent.mkdir(parents=True, exist_ok=True)
 
+    # Copy template → output BEFORE opening with xlwings.
+    # Opening the copy and saving in-place (Save, not Save As) preserves modern
+    # chart formats (chartEx / xl/metadata.xml) that Excel silently strips when
+    # performing a Save-As to a new location — which is what causes the LSI
+    # gauge needle to disappear whenever the output folder is changed.
+    shutil.copy2(template_path, output_path)
+
     cell_map = _build_cell_map(mapping)
     written, skipped = [], []
 
     app = xw.App(visible=False, add_book=False)
     try:
-        wb = app.books.open(str(template_path.resolve()))
+        wb = app.books.open(str(output_path.resolve()))   # open the copy, not the template
         ws = wb.sheets[0]
 
         for key, field_cfg in cell_map.items():

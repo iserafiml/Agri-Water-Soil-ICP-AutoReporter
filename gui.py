@@ -115,6 +115,7 @@ class App(ctk.CTk):
         self._se_path:             Path | None = None   # SE ICP CSV (soil only)
         self._blank_path:          Path | None = None   # Method Blank CSV (soil only)
         self._bacteria_photo_path: Path | None = None   # Bacteria plate photo (water only)
+        self._icp_cache:           dict        = {}     # parsed ICP elements for live pHc/LSI
         self._output_dir: Path        = _OUTPUT_DIR
         self._last_xlsx:  Path | None = None
         self._last_pdf:   Path | None = None
@@ -708,18 +709,21 @@ class App(ctk.CTk):
             return
         try:
             raw = data_parser.parse(self._m3_path)
+            self._icp_cache = raw          # store for pHc/LSI live calculation
             lines = [f"{k:<35} {v}" for k, v in list(raw.items())[:30]
                      if not k.startswith("_")]
             if len(raw) > 30:
                 lines.append(f"... ({len(raw) - 30} more fields)")
             text = "\n".join(lines)
         except Exception as exc:
+            self._icp_cache = {}
             text = f"Error reading file:\n{exc}"
 
         self._preview.configure(state="normal")
         self._preview.delete("1.0", "end")
         self._preview.insert("1.0", text)
         self._preview.configure(state="disabled")
+        self._refresh_calc()              # update pHc/LSI now that ICP is loaded
 
     # -----------------------------------------------------------------------
     # Real-time pHc / LSI calculation
@@ -768,10 +772,16 @@ class App(ctk.CTk):
         lsi_text   = "—"
         interp_text = ""
 
-        if ph is not None and tf is not None and alk is not None:
-            ca_h = 17.5   # placeholder — ICP Ca not loaded yet
-            ec   = _safe_float(manual.get("EC"))
-            tds  = ec * 640 if ec is not None else 282.0
+        # ICP-derived values (from cached parse)
+        ca_ppm = _safe_float(self._icp_cache.get("Ca"))
+        mg_ppm = _safe_float(self._icp_cache.get("Mg"))
+        na_ppm = _safe_float(self._icp_cache.get("Na"))
+        ca_h   = lookup_tables.ca_ppm_to_hardness(ca_ppm) if ca_ppm is not None else None
+
+        ec  = _safe_float(manual.get("EC"))
+        tds = round(ec * 640, 1) if ec is not None else None
+
+        if ph is not None and tf is not None and alk is not None and ca_h is not None:
             try:
                 res = lookup_tables.calc_lsi(ph, tf, ca_h, alk, tds)
                 lsi_text    = str(res["lsi"])
@@ -783,7 +793,21 @@ class App(ctk.CTk):
             except Exception:
                 pass
 
-        self._phc_label.configure(text="—")
+        # pHc (Doneen method) — requires Ca, Mg, Na from ICP + alkalinity
+        phc_text = "—"
+        if (ca_ppm is not None and mg_ppm is not None and
+                na_ppm is not None and alk_raw is not None):
+            ca_meq  = ca_ppm  / 20.04
+            mg_meq  = mg_ppm  / 12.15
+            na_meq  = na_ppm  / 22.99
+            hco3_meq = alk_raw / 61.02
+            try:
+                phc_val  = lookup_tables.calc_phc(ca_meq, mg_meq, na_meq, hco3_meq)
+                phc_text = str(phc_val)
+            except Exception:
+                pass
+
+        self._phc_label.configure(text=phc_text)
         self._lsi_label.configure(text=lsi_text)
         self._lsi_interp.configure(text=f"  {interp_text}" if interp_text else "")
 

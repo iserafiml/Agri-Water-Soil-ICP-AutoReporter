@@ -90,6 +90,16 @@ def parse(file_path: str | Path,
     orig_label, dil_label, dilution_factor = _identify_sample_pair(rows)
     grouped = _group(rows, orig_label, dil_label)
 
+    # Preferred wavelength overrides: keep only the specified wavelength when
+    # it is present in the data.  Na 588.995 is used because 589.592 saturates
+    # at typical sample concentrations and yields falsely low readings.
+    _WL_PREFERRED: dict[str, str] = {
+        "Na": "588.995",
+    }
+    for _elem, _wl in _WL_PREFERRED.items():
+        if _elem in grouped and _wl in grouped[_elem]:
+            grouped[_elem] = {_wl: grouped[_elem][_wl]}
+
     result: dict     = {}
     log: dict        = {}
     log_struct: dict = {}

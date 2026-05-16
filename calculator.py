@@ -17,10 +17,14 @@ from __future__ import annotations
 
 import json
 import math
+import re
 from pathlib import Path
 
 import icp_corrector
 import lookup_tables
+
+# Matches: "nd", "ND", "bdl", "n.d.", "n/d", "<0.01", "< 5", "<DL", etc.
+_ND_PATTERN = re.compile(r'^\s*(nd|bdl|n\.d\.|n/d|<\s*\S+)\s*$', re.IGNORECASE)
 
 
 _EW: dict[str, float] = {
@@ -87,6 +91,19 @@ def process(raw: dict, mapping: dict,
     for k, v in manual_inputs.items():
         if v not in (None, ""):
             result[k] = v
+
+    # ── Normalize nd / ND / <* / empty → 0.0 for numeric fields ─────────
+    # Applies to any key whose suffix indicates a numeric concentration or
+    # measurement.  Prevents "nd" strings from breaking downstream float math.
+    _NUMERIC_SUFFIXES = ("_ppm", "_meqL", "_mgkg", "_pct", "_NTU", "_mV")
+    for _k, _v in list(result.items()):
+        if not isinstance(_v, str):
+            continue
+        if not any(_k.endswith(_s) for _s in _NUMERIC_SUFFIXES):
+            continue
+        _s = _v.strip()
+        if not _s or _ND_PATTERN.match(_s):
+            result[_k] = 0.0
 
     # ── Alkalinity → HCO3_CO3_ppm sync (water reports) ───────────────────
     # User enters alkalinity as CaCO3; treat same value as HCO3+CO3 ppm
